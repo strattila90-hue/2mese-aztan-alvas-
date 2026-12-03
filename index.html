@@ -319,12 +319,15 @@ $("fs").onclick=()=>{fs=fs>=1.4?0.9:fs+0.2;document.documentElement.style.setPro
 $("regenImg").onclick=()=>{if(!cur||!window.ImageGenerator)return;if(!navigator.onLine){toast("❌ Nincs internet - offline mód");return}toast("🎨 Új kép generálása...");$("coverLoader").style.display="grid";window.ImageGenerator.generate(cur,true).then(img=>{if(img){$("cover").style.backgroundImage=`url("${img}")`;toast("✨ Új illusztráció készült!");$("coverLoader").style.display="none"}else{$("coverLoader").style.display="none";toast("❌ Generálás sikertelen")}})};
 
 // Megosztás: link + QR
+// Vágólap: engedély nélkül (pl. beágyazva, régi WebView) a writeText elutasít – ilyenkor rejtett mezőből másolunk.
+function copyTxt(t){const old=()=>{try{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:-99px;opacity:0";document.body.appendChild(a);a.select();const ok=document.execCommand("copy");a.remove();return ok}catch(e){return false}};
+ try{if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(()=>true,()=>old())}catch(e){}return Promise.resolve(old())}
 function shareText(){const tx=cur.title+"\n\n"+cur.text.join("\n\n");
- if(navigator.share)navigator.share({title:cur.title,text:tx}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(tx);toast("A mese szövege a vágólapra másolva")}}
+ if(navigator.share)navigator.share({title:cur.title,text:tx}).catch(()=>{});else copyTxt(tx).then(ok=>toast(ok?"A mese szövege a vágólapra másolva":"A másolás nem sikerült"))}
 function shareLink(u){try{const x=new URL(u);x.searchParams.set("i","1");return x.toString()}catch(e){return u}}
 function showShare(url,title){url=shareLink(url);let sn=$("shn");if(!sn){sn=document.createElement("small");sn.id="shn";sn.style.cssText="display:block;color:var(--sub);margin-top:8px";$("lnk").after(sn)}sn.textContent="📲 Aki megnyitja, azonnal telepítési segítséget kap.";$("mt").textContent=title;$("lnk").textContent=url;$("qr").innerHTML="";drawQR($("qr"),url,200);
  $("copy").textContent="Link másolása";$("instShare").style.display=standalone?"none":"inline-block";$("modal").classList.add("open");
- $("copy").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(url);$("copy").textContent="Másolva ✓"};
+ $("copy").onclick=()=>copyTxt(url).then(ok=>{$("copy").textContent=ok?"Másolva ✓":"Jelöld ki és másold"});
  $("nat").style.display=navigator.share?"inline-block":"none";
  $("nat").onclick=()=>navigator.share({title:"2mese és alvás",text:title,url}).catch(()=>{})}
 $("share").onclick=()=>cur.custom?shareText():showShare(location.origin+location.pathname+"#"+cur.id,"Oszd meg a mesét: "+cur.title);
@@ -402,7 +405,7 @@ function doInstall(){if(dip)return nativeInstall();openHelper()}
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;maybeInstall(true);if(FAST)openHelper()});
 window.addEventListener("appinstalled",()=>{hideInstall();closeHelper()});
 $("instBtn").onclick=doInstall;$("instX").onclick=()=>hideInstall(true);$("ithX").onclick=closeHelper;
-$("ithCopy").onclick=()=>{const u=location.origin+location.pathname;try{navigator.clipboard.writeText(u)}catch(e){}$("ithCopy").textContent="Másolva ✓"};
+$("ithCopy").onclick=()=>copyTxt(location.origin+location.pathname).then(ok=>{$("ithCopy").textContent=ok?"Másolva ✓":"Nem sikerült"});
 $("instShare").onclick=()=>{$("modal").classList.remove("open");doInstall()};
 $("instText").textContent=inApp?"Nyisd meg böngészőben, onnan telepíthető":ios?"Koppints a Megosztás ⬆️ gombra, majd: Főképernyőhöz adás":"Offline is működik, ikon a kezdőképernyőn";
 // Megosztott linkről érkezők: azonnali telepítési segítség (a linkhez ?i=1 kerül)

@@ -101,7 +101,7 @@ const intro=()=>{const c=ctx(),sp=spec();return rnd([`Hol volt, hol nem volt, ${
 const outro=()=>{const c=ctx(),H=cap(c.H);return rnd([`A nap lassan lement, és a csillagok egyenként kigyulladtak. ${H} és ${c.F} nagyot ásított. – Holnap folytatjuk – mondta ${c.H}. – Holnap folytatjuk – ismételte ${c.F}, aztán már csak a szuszogásuk hallatszott. Jó éjszakát!`,`Hazafelé már alig bírták nyitva tartani a szemüket. A Hold is álmosan pislogott az égen. ${H} és ${c.F} egymás mellé kuporodtak, és a világ egyszerre nagyon csendes lett. Jó éjszakát!`,`Leszállt az este. Valahol messze egy bagoly huhogott, a szél pedig halkan dúdolt. ${H} és ${c.F} bebújtak a takaró alá. Először ${c.H} aludt el, aztán ${c.F} is. Jó éjszakát!`])};
 const autoTitle=()=>{const c=ctx();return cap(`${c.H} és ${c.F} meséje`)};
 const PG=["#ffd6e0,#ffb3c6","#d4f1c5,#a8e6a1","#cfe3ff,#9ec5ff","#ffe9b8,#ffd27a","#e6d4ff,#c9a8ff","#c8f1f0,#8fe0dc","#ffd9c2,#ffb48a","#f6e0f0,#e8b4dc"];
-const pic=(id,e,i)=>`<div class="pic" style="--pg:linear-gradient(135deg,${PG[i%PG.length]})"><span class="e">${e}</span><img src="art/${id}.webp" alt="" loading="lazy" onerror="this.remove()"></div>`;
+const pic=(id,e,i)=>`<div class="pic" style="--pg:linear-gradient(135deg,${PG[i%PG.length]})"><span class="e">${e}</span></div>`;
 function dealCards(){const nr=(SE.find(s=>s.id===st.se)||{}).nr;const pool=BT.filter(b=>!st.beats.includes(b.id)&&(!b.need||st.ch.length>=b.need)&&!(nr&&b.id==="eso"));deal=shuf(pool).slice(0,4)}
 function say(t){if(!snd)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="hu-HU";u.rate=+Q("rate").value||.85;const v=voices[+Q("voice").value];if(v)u.voice=v;setTimeout(()=>{try{speechSynthesis.speak(u)}catch(e){}},45)}catch(e){}}
 
